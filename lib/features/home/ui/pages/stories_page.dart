@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_core/flutter_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,15 +6,14 @@ import 'package:hacker_news/features/home/di/providers.dart';
 import 'package:hacker_news/features/home/ui/widgets/animated_segmented_button.dart';
 import 'package:hacker_news/features/home/ui/widgets/favorites_listview.dart';
 import 'package:hacker_news/features/home/ui/widgets/topstories_listview.dart';
+import 'package:material_ui/material_ui.dart';
 
-class StoriesPage extends ConsumerStatefulWidget {
-  const StoriesPage({super.key});
-
+class const StoriesPage({super.key}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<StoriesPage> createState() => _TopStoriesPageState();
 }
 
-class _TopStoriesPageState extends AppConsumerState<StoriesPage> {
+class _TopStoriesPageState() extends AppConsumerState<StoriesPage> {
   late final _bloc = ref.read(topStoriesCubitProvider);
 
   final _verticalPageController = PageController();

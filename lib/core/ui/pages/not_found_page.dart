@@ -1,11 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_core/flutter_core.dart';
 import 'package:hacker_news/core/ui/navigation/extensions/navigation_context.dart';
 import 'package:hacker_news/l10n/l10n.dart';
+import 'package:material_ui/material_ui.dart';
 
-class NotFoundPage extends StatelessWidget {
-  const NotFoundPage({super.key});
-
+class const NotFoundPage({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     body: Center(

@@ -1,11 +1,11 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hacker_news/core/ui/navigation/routes.dart';
 import 'package:hacker_news/core/ui/pages/not_found_page.dart';
 import 'package:hacker_news/features/home/ui/pages/stories_page.dart';
 import 'package:hacker_news/features/settings/ui/pages/settings_page.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Provider for the app router configuration
 final goRouterProvider = Provider<GoRouter>((ref) {
@@ -18,7 +18,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
 
 /// Error page builder for 404 and other navigation errors
 Page<void> _errorPageBuilder(BuildContext context, GoRouterState state) =>
-    NoTransitionPage(restorationId: 'not_found', child: NotFoundPage());
+    const NoTransitionPage(restorationId: 'not_found', child: NotFoundPage());
 
 /// App route definitions
 final List<GoRoute> _routes = [

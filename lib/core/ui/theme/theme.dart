@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-abstract final class AppTheme {
+abstract final class AppTheme() {
   static final light = _baseTheme(Brightness.light);
 
   static final dark = _baseTheme(Brightness.dark);

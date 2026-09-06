@@ -1,27 +1,28 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_core/flutter_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hacker_news/core/common/constants.dart';
 import 'package:hacker_news/core/di/providers.dart';
 import 'package:hacker_news/core/ui/navigation/extensions/navigation_context.dart';
 import 'package:hacker_news/l10n/l10n.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class SettingsPage extends ConsumerStatefulWidget {
-  const SettingsPage({super.key});
-
+class const SettingsPage({super.key}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<SettingsPage> createState() => _SettingsPageState();
 }
 
-class _SettingsPageState extends AppConsumerState<SettingsPage> {
+class _SettingsPageState() extends AppConsumerState<SettingsPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     body: Column(
       crossAxisAlignment: .start,
       children: [
         Expanded(child: _scrollView),
-        Padding(padding: .symmetric(horizontal: 16.0), child: _footer(context)),
+        Padding(
+          padding: const .symmetric(horizontal: 16.0),
+          child: _footer(context),
+        ),
       ],
     ),
   );

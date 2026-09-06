@@ -138,24 +138,21 @@ void main() {
     });
 
     group('JSON serialization round trip', () {
-      test(
-        'should maintain data integrity through serialization and deserialization',
-        () {
-          // Arrange
-          final originalItem = StoryHistoryItem(
-            storyId: testStoryId,
-            dateAdded: testDate,
-          );
+      test('should maintain data integrity through serialization and deserialization', () {
+        // Arrange
+        final originalItem = StoryHistoryItem(
+          storyId: testStoryId,
+          dateAdded: testDate,
+        );
 
-          // Act
-          final json = originalItem.toJSON();
-          final deserializedItem = StoryHistoryItem.fromJSON(json);
+        // Act
+        final json = originalItem.toJSON();
+        final deserializedItem = StoryHistoryItem.fromJSON(json);
 
-          // Assert
-          expect(deserializedItem.storyId, originalItem.storyId);
-          expect(deserializedItem.dateAdded, originalItem.dateAdded);
-        },
-      );
+        // Assert
+        expect(deserializedItem.storyId, originalItem.storyId);
+        expect(deserializedItem.dateAdded, originalItem.dateAdded);
+      });
 
       test('should handle edge case dates correctly', () {
         // Arrange

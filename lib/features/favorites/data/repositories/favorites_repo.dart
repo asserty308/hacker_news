@@ -1,11 +1,7 @@
 import 'package:hacker_news/features/favorites/data/datasources/favorites_cache.dart';
 import 'package:hacker_news/features/home/data/models/item_model.dart';
 
-class FavoritesRepository {
-  FavoritesRepository({required this.cache});
-
-  final FavoritesCache cache;
-
+class FavoritesRepository({required final FavoritesCache cache}) {
   Future<void> addStory(ItemModel item) async {
     await cache.add(item);
   }

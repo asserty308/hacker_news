@@ -1,20 +1,17 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_core/flutter_core.dart';
 import 'package:hacker_news/features/home/data/models/item_model.dart';
 import 'package:hacker_news/features/home/domain/use_cases/get_top_storiy_ids_use_case.dart';
 import 'package:hacker_news/features/home/domain/use_cases/load_story_use_case.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'top_stories_state.dart';
 
-class TopStoriesCubit extends Cubit<TopStoriesState> {
-  TopStoriesCubit({
-    required this.getTopStoriyIdsUseCase,
-    required this.loadStoryUseCase,
-  }) : super(TopStoriesInitial());
-
-  final GetTopStoriyIdsUseCase getTopStoriyIdsUseCase;
-  final LoadStoryUseCase loadStoryUseCase;
+class TopStoriesCubit({
+  required final GetTopStoriyIdsUseCase getTopStoriyIdsUseCase,
+  required final LoadStoryUseCase loadStoryUseCase,
+}) extends Cubit<TopStoriesState> {
+  this : super(const TopStoriesInitial());
 
   List<int> _topIds = <int>[];
 
@@ -26,7 +23,7 @@ class TopStoriesCubit extends Cubit<TopStoriesState> {
   /// Load the next batch of stories and add them to _stories.
   Future<void> loadNextStories() async {
     if (_stories.isEmpty) {
-      emit(TopStoriesLoading());
+      emit(const TopStoriesLoading());
     }
 
     if (_topIds.isEmpty) {
@@ -34,7 +31,7 @@ class TopStoriesCubit extends Cubit<TopStoriesState> {
         _topIds = await getTopStoriyIdsUseCase.execute();
       } catch (e, stackTrace) {
         logger.e('Error fetching topstories', error: e, stackTrace: stackTrace);
-        emit(TopStoriesError());
+        emit(const TopStoriesError());
         return;
       }
     }
@@ -54,7 +51,7 @@ class TopStoriesCubit extends Cubit<TopStoriesState> {
       emit(TopStoriesLoaded(_stories));
     } catch (e, stackTrace) {
       logger.e('Error fetching topstories', error: e, stackTrace: stackTrace);
-      emit(TopStoriesError());
+      emit(const TopStoriesError());
     }
   }
 

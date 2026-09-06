@@ -2,7 +2,7 @@ import 'package:hacker_news/features/home/data/models/item_model.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 
 /// The local datasource for stories marked as favorites
-class FavoritesCache {
+class FavoritesCache() {
   static const boxName = 'favorites';
 
   final _box = Hive.box(boxName);

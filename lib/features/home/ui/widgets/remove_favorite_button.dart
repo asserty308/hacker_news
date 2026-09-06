@@ -1,23 +1,19 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_core/flutter_core.dart';
 import 'package:hacker_news/l10n/l10n.dart';
 import 'package:lottie/lottie.dart';
+import 'package:material_ui/material_ui.dart';
 
-class RemoveFavoriteButton extends StatefulWidget {
-  const RemoveFavoriteButton({
-    super.key,
-    required this.onTap,
-    this.playAnimation = true,
-  });
-
-  final VoidCallback onTap;
-  final bool playAnimation;
-
+class const RemoveFavoriteButton({
+  super.key,
+  required final VoidCallback onTap,
+  final bool playAnimation = true,
+}) extends StatefulWidget {
   @override
   State<RemoveFavoriteButton> createState() => _RemoveFavoriteButtonState();
 }
 
-class _RemoveFavoriteButtonState extends State<RemoveFavoriteButton>
+class _RemoveFavoriteButtonState()
+    extends State<RemoveFavoriteButton>
     with TickerProviderStateMixin {
   late AnimationController _controller;
 

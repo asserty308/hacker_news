@@ -1,5 +1,4 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_core/flutter_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,19 +9,19 @@ import 'package:hacker_news/features/home/ui/blocs/like_button/like_button_cubit
 import 'package:hacker_news/features/home/ui/widgets/add_favorite_button.dart';
 import 'package:hacker_news/features/home/ui/widgets/remove_favorite_button.dart';
 import 'package:hacker_news/l10n/l10n.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
-class StoryPageItem extends ConsumerStatefulWidget {
-  const StoryPageItem({super.key, required this.story, this.onFavoriteRemoved});
-
-  final ItemModel story;
-  final VoidCallback? onFavoriteRemoved;
-
+class const StoryPageItem({
+  super.key,
+  required final ItemModel story,
+  final VoidCallback? onFavoriteRemoved,
+}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<StoryPageItem> createState() => _StoryPageItemState();
 }
 
-class _StoryPageItemState extends AppConsumerState<StoryPageItem> {
+class _StoryPageItemState() extends AppConsumerState<StoryPageItem> {
   late final _likeButtonCubit = LikeButtonCubit(
     ref.read(favoritesRepoProvider),
     widget.story,

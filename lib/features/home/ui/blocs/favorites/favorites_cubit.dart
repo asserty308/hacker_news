@@ -8,28 +8,24 @@ import 'package:hacker_news/features/home/data/models/item_model.dart';
 
 part 'favorites_state.dart';
 
-class FavoritesCubit extends Cubit<FavoritesState> {
-  FavoritesCubit({
-    required this.getFavoritesUseCase,
-    required this.exportFavoritesUseCase,
-    required this.importFavoritesUseCase,
-  }) : super(FavoritesInitial()) {
+class FavoritesCubit({
+  required final GetFavoritesUseCase getFavoritesUseCase,
+  required final ExportFavoritesUseCase exportFavoritesUseCase,
+  required final ImportFavoritesUseCase importFavoritesUseCase,
+}) extends Cubit<FavoritesState> {
+  this : super(const FavoritesInitial()) {
     loadStories();
   }
 
-  final GetFavoritesUseCase getFavoritesUseCase;
-  final ExportFavoritesUseCase exportFavoritesUseCase;
-  final ImportFavoritesUseCase importFavoritesUseCase;
-
   void loadStories() {
-    emit(FavoritesLoading());
+    emit(const FavoritesLoading());
 
     try {
       final stories = getFavoritesUseCase.execute();
       emit(FavoritesLoaded(stories));
     } catch (e) {
       logger.e('FavoritesCubit::loadStories ERROR $e');
-      emit(FavoritesError());
+      emit(const FavoritesError());
     }
   }
 
@@ -37,7 +33,7 @@ class FavoritesCubit extends Cubit<FavoritesState> {
     try {
       final stories = getFavoritesUseCase.execute();
       if (stories.isEmpty) {
-        emit(FavoritesOperationError('noFavoritesToExport'));
+        emit(const FavoritesOperationError('noFavoritesToExport'));
         loadStories();
         return;
       }
@@ -47,7 +43,7 @@ class FavoritesCubit extends Cubit<FavoritesState> {
       loadStories();
     } catch (e) {
       logger.e('FavoritesCubit::exportFavorites ERROR $e');
-      emit(FavoritesOperationError('exportError'));
+      emit(const FavoritesOperationError('exportError'));
       loadStories();
     }
   }
@@ -59,7 +55,7 @@ class FavoritesCubit extends Cubit<FavoritesState> {
       loadStories();
     } catch (e) {
       logger.e('FavoritesCubit::importFavorites ERROR $e');
-      emit(FavoritesOperationError('importError'));
+      emit(const FavoritesOperationError('importError'));
       loadStories();
     }
   }

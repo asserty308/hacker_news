@@ -1,26 +1,22 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_core/flutter_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hacker_news/features/home/ui/blocs/top_stories/top_stories_cubit.dart';
 import 'package:hacker_news/features/home/ui/widgets/page_view.dart';
 import 'package:hacker_news/l10n/l10n.dart';
+import 'package:material_ui/material_ui.dart';
 
-class TopstoriesListView extends ConsumerStatefulWidget {
-  const TopstoriesListView({
-    super.key,
-    required this.pageController,
-    required this.topStoriesCubit,
-  });
-
-  final PageController pageController;
-  final TopStoriesCubit topStoriesCubit;
-
+class const TopstoriesListView({
+  super.key,
+  required final PageController pageController,
+  required final TopStoriesCubit topStoriesCubit,
+}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<TopstoriesListView> createState() => _TopstoriesListviewState();
 }
 
-class _TopstoriesListviewState extends AppConsumerState<TopstoriesListView>
+class _TopstoriesListviewState()
+    extends AppConsumerState<TopstoriesListView>
     with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;

@@ -1,51 +1,51 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_core/flutter_core.dart';
 import 'package:hacker_news/features/favorites/data/repositories/favorites_repo.dart';
 import 'package:hacker_news/features/home/data/models/item_model.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'like_button_state.dart';
 
-class LikeButtonCubit extends Cubit<LikeButtonState> {
-  LikeButtonCubit(this.repository, this.story) : super(LikeButtonInitial()) {
+class LikeButtonCubit(
+  final FavoritesRepository repository,
+  final ItemModel story,
+) extends Cubit<LikeButtonState> {
+  this : super(const LikeButtonInitial()) {
     init();
   }
 
-  final FavoritesRepository repository;
-  final ItemModel story;
-
   void init() {
-    emit(LikeButtonLoading());
+    emit(const LikeButtonLoading());
 
     try {
       final isFav = repository.contains(story.id);
 
       if (isFav) {
-        emit(LikeButtonIsFavorite());
+        emit(const LikeButtonIsFavorite());
       } else {
-        emit(LikeButtonIsNotFavorite());
+        emit(const LikeButtonIsNotFavorite());
       }
     } catch (e) {
       logger.e('Error initializing LikeButtonCubit', error: e);
-      emit(LikeButtonError());
+      emit(const LikeButtonError());
     }
   }
 
   Future<void> add() async {
     try {
       await repository.addStory(story);
-      emit(LikeButtonAdded());
+      emit(const LikeButtonAdded());
     } catch (e) {
-      emit(LikeButtonError());
+      emit(const LikeButtonError());
     }
   }
 
   Future<void> remove() async {
     try {
       await repository.removeStory(story.id);
-      emit(LikeButtonRemoved());
+      emit(const LikeButtonRemoved());
     } catch (e) {
-      emit(LikeButtonError());
+      emit(const LikeButtonError());
     }
   }
 }

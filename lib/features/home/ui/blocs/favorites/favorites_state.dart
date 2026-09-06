@@ -1,35 +1,23 @@
 part of 'favorites_cubit.dart';
 
 @immutable
-abstract class FavoritesState {}
+abstract class const FavoritesState();
 
-class FavoritesInitial extends FavoritesState {}
+class const FavoritesInitial() extends FavoritesState;
 
-class FavoritesLoading extends FavoritesState {}
+class const FavoritesLoading() extends FavoritesState;
 
-class FavoritesAdd extends FavoritesState {
-  FavoritesAdd(this.story);
-  final ItemModel story;
-}
+class const FavoritesAdd(final ItemModel story) extends FavoritesState;
 
-class FavoritesLoaded extends FavoritesState {
-  FavoritesLoaded(this.stories);
-  final List<ItemModel> stories;
-}
+class const FavoritesLoaded(final List<ItemModel> stories)
+    extends FavoritesState;
 
-class FavoritesError extends FavoritesState {}
+class const FavoritesError() extends FavoritesState;
 
-class FavoritesExportSuccess extends FavoritesState {
-  FavoritesExportSuccess(this.jsonContent);
-  final String jsonContent;
-}
+class const FavoritesExportSuccess(final String jsonContent)
+    extends FavoritesState;
 
-class FavoritesImportSuccess extends FavoritesState {
-  FavoritesImportSuccess(this.count);
-  final int count;
-}
+class const FavoritesImportSuccess(final int count) extends FavoritesState;
 
-class FavoritesOperationError extends FavoritesState {
-  FavoritesOperationError(this.message);
-  final String message;
-}
+class const FavoritesOperationError(final String message)
+    extends FavoritesState;

@@ -4,11 +4,7 @@ import 'package:flutter_core/flutter_core.dart';
 import 'package:hacker_news/features/favorites/data/repositories/favorites_repo.dart';
 import 'package:hacker_news/features/home/data/models/item_model.dart';
 
-class ImportFavoritesUseCase {
-  ImportFavoritesUseCase({required this.repository});
-
-  final FavoritesRepository repository;
-
+class ImportFavoritesUseCase({required final FavoritesRepository repository}) {
   Future<int> execute(String jsonString) async {
     try {
       final jsonList = jsonDecode(jsonString) as List<dynamic>;

@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_core/flutter_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,15 +5,15 @@ import 'package:hacker_news/features/favorites/di/providers.dart';
 import 'package:hacker_news/features/home/ui/blocs/favorites/favorites_cubit.dart';
 import 'package:hacker_news/features/home/ui/widgets/page_view.dart';
 import 'package:hacker_news/l10n/l10n.dart';
+import 'package:material_ui/material_ui.dart';
 
-class FavoritesListView extends ConsumerStatefulWidget {
-  const FavoritesListView({super.key});
-
+class const FavoritesListView({super.key}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<FavoritesListView> createState() => _FavoritesListViewState();
 }
 
-class _FavoritesListViewState extends AppConsumerState<FavoritesListView>
+class _FavoritesListViewState()
+    extends AppConsumerState<FavoritesListView>
     with AutomaticKeepAliveClientMixin {
   late final _favoritesBloc = ref.read(favoritesCubitProvider);
 

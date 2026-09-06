@@ -1,18 +1,18 @@
 part of 'like_button_cubit.dart';
 
 @immutable
-abstract class LikeButtonState {}
+abstract class const LikeButtonState();
 
-class LikeButtonInitial extends LikeButtonState {}
+class const LikeButtonInitial() extends LikeButtonState;
 
-class LikeButtonLoading extends LikeButtonState {}
+class const LikeButtonLoading() extends LikeButtonState;
 
-class LikeButtonIsFavorite extends LikeButtonState {}
+class const LikeButtonIsFavorite() extends LikeButtonState;
 
-class LikeButtonIsNotFavorite extends LikeButtonState {}
+class const LikeButtonIsNotFavorite() extends LikeButtonState;
 
-class LikeButtonAdded extends LikeButtonState {}
+class const LikeButtonAdded() extends LikeButtonState;
 
-class LikeButtonRemoved extends LikeButtonState {}
+class const LikeButtonRemoved() extends LikeButtonState;
 
-class LikeButtonError extends LikeButtonState {}
+class const LikeButtonError() extends LikeButtonState;

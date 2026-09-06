@@ -1,16 +1,13 @@
 import 'package:flutter_core/flutter_core.dart';
 
-class StoryHistoryItem {
-  StoryHistoryItem({required this.storyId, required this.dateAdded});
-
-  factory StoryHistoryItem.fromJSON(Map<String, dynamic> json) =>
-      StoryHistoryItem(
-        storyId: json['story_id'],
-        dateAdded: DateTime.parse(json['date_added']),
-      );
-
-  final int storyId;
-  final DateTime dateAdded;
+class StoryHistoryItem({
+  required final int storyId,
+  required final DateTime dateAdded,
+}) {
+  factory fromJSON(Map<String, dynamic> json) => StoryHistoryItem(
+    storyId: json['story_id'],
+    dateAdded: DateTime.parse(json['date_added']),
+  );
 
   Map<String, dynamic> toJSON() => {
     'story_id': storyId,

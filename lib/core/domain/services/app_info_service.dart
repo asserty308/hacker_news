@@ -1,3 +1,3 @@
-abstract class AppInfoService {
+abstract class AppInfoService() {
   Future<String> getAppVersion();
 }

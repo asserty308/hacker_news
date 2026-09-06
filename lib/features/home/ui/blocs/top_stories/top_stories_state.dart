@@ -1,15 +1,13 @@
 part of 'top_stories_cubit.dart';
 
 @immutable
-abstract class TopStoriesState {}
+abstract class const TopStoriesState();
 
-class TopStoriesInitial extends TopStoriesState {}
+class const TopStoriesInitial() extends TopStoriesState;
 
-class TopStoriesLoading extends TopStoriesState {}
+class const TopStoriesLoading() extends TopStoriesState;
 
-class TopStoriesLoaded extends TopStoriesState {
-  TopStoriesLoaded(this.stories);
-  final List<ItemModel> stories;
-}
+class const TopStoriesLoaded(final List<ItemModel> stories)
+    extends TopStoriesState;
 
-class TopStoriesError extends TopStoriesState {}
+class const TopStoriesError() extends TopStoriesState;

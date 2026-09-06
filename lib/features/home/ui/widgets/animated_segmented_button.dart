@@ -1,17 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_core/flutter_core.dart';
 import 'package:hacker_news/l10n/l10n.dart';
+import 'package:material_ui/material_ui.dart';
 
-class AnimatedSegmentedButton extends StatelessWidget {
-  const AnimatedSegmentedButton({
-    super.key,
-    required this.currentPage,
-    required this.onPageSelected,
-  });
-
-  final double currentPage;
-  final ValueChanged<int> onPageSelected;
-
+class const AnimatedSegmentedButton({
+  super.key,
+  required final double currentPage,
+  required final ValueChanged<int> onPageSelected,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const kButtonHeight = 40.0;

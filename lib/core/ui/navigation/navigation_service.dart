@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hacker_news/core/ui/navigation/routes.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Navigation service for type-safe navigation throughout the app
-class NavigationService {
+class NavigationService() {
   /// Navigate to home page
   static void goToHome(BuildContext context) {
     context.goNamed(kRouteHome);

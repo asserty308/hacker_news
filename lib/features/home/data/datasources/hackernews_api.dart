@@ -4,7 +4,7 @@ import 'package:hacker_news/core/common/utils/web_util.dart';
 import 'package:hacker_news/features/home/data/models/item_model.dart';
 import 'package:http/http.dart' as http;
 
-class HackernewsApi {
+class HackernewsApi() {
   final _baseUrl = 'https://hacker-news.firebaseio.com/v0/';
 
   /// Calls [endpoint] on the hackernews api

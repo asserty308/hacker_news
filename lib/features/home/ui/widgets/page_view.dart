@@ -1,17 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:hacker_news/features/home/data/models/item_model.dart';
 import 'package:hacker_news/features/home/ui/widgets/story_page_item.dart';
+import 'package:material_ui/material_ui.dart';
 
-class StoriesPageView extends StatelessWidget {
-  const StoriesPageView({
-    super.key,
-    required this.stories,
-    required this.pageController,
-  });
-
-  final List<ItemModel> stories;
-  final PageController pageController;
-
+class const StoriesPageView({
+  super.key,
+  required final List<ItemModel> stories,
+  required final PageController pageController,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PageView.builder(
     itemCount: stories.length,

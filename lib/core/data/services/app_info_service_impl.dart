@@ -1,7 +1,7 @@
 import 'package:hacker_news/core/domain/services/app_info_service.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
-class AppInfoServiceImpl implements AppInfoService {
+class AppInfoServiceImpl() implements AppInfoService {
   PackageInfo? _packageInfo;
 
   @override
