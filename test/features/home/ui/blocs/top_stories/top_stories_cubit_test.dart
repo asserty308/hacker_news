@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hacker_news/features/home/data/models/item_model.dart';
 import 'package:hacker_news/features/home/di/providers.dart';
 import 'package:hacker_news/features/home/ui/blocs/top_stories/top_stories_cubit.dart';
+import 'package:http/http.dart' as http;
 import 'package:mockito/mockito.dart';
 
 import '../../../support/story_fixtures.dart';
@@ -155,4 +156,21 @@ void main() {
       expect(providedCubit.isClosed, isTrue);
     },
   );
+
+  test('network failure identifies connection error and failed refresh retains stories', () async {
+    await cubit.loadNextStories();
+    final previous = (cubit.state as TopStoriesLoaded).stories;
+    when(ids.execute()).thenThrow(http.ClientException('offline'));
+    await cubit.refresh(true);
+    final state = cubit.state as TopStoriesLoaded;
+    expect(state.stories, previous);
+    expect(state.loadMoreFailed, isTrue);
+    expect(state.failure, TopStoriesFailure.connection);
+  });
+
+  test('request timeout exposes specific failure', () async {
+    when(ids.execute()).thenThrow(TimeoutException('too long'));
+    await cubit.loadNextStories();
+    expect((cubit.state as TopStoriesError).failure, TopStoriesFailure.timeout);
+  });
 }

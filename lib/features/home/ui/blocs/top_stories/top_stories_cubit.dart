@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_core/flutter_core.dart';
 import 'package:hacker_news/features/home/constants.dart';
 import 'package:hacker_news/features/home/data/models/item_model.dart';
 import 'package:hacker_news/features/home/domain/use_cases/get_top_storiy_ids_use_case.dart';
 import 'package:hacker_news/features/home/domain/use_cases/load_story_use_case.dart';
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 
 part 'top_stories_state.dart';
@@ -54,15 +57,15 @@ class TopStoriesCubit({
       if (isClosed) return;
 
       // Continue through unavailable items until a batch yields stories or fails.
-      bool failed = false;
+      TopStoriesFailure? failure;
       do {
         final batch = _pendingIds!.take(kStoryBatchSize).toList();
         final results = await Future.wait(batch.map(_loadItem));
         if (isClosed) return;
 
         for (final result in results) {
-          if (result.failed) {
-            failed = true;
+          if (result.failure != null) {
+            failure ??= result.failure;
             continue;
           }
           _pendingIds!.remove(result.id);
@@ -70,16 +73,16 @@ class TopStoriesCubit({
           if (story != null) _stories.add(story);
         }
         if (results.any((result) => result.story != null)) break;
-      } while (_hasMore && !failed);
+      } while (_hasMore && failure == null);
 
-      _emitResult(failed: failed);
+      _emitResult(failure: failure);
     } catch (error, stackTrace) {
       logger.e(
         'Error fetching top stories',
         error: error,
         stackTrace: stackTrace,
       );
-      _emitResult(failed: true);
+      _emitResult(failure: _classifyFailure(error));
     }
   }
 
@@ -89,16 +92,18 @@ class TopStoriesCubit({
     return ids.toSet().where((id) => !seen.contains(id)).toList();
   }
 
-  Future<({int id, ItemModel? story, bool failed})> _loadItem(int id) async {
+  Future<({int id, ItemModel? story, TopStoriesFailure? failure})> _loadItem(
+    int id,
+  ) async {
     try {
-      return (id: id, story: await loadStoryUseCase.execute(id), failed: false);
+      return (id: id, story: await loadStoryUseCase.execute(id), failure: null);
     } catch (error, stackTrace) {
       logger.e(
         'Error fetching story $id',
         error: error,
         stackTrace: stackTrace,
       );
-      return (id: id, story: null, failed: true);
+      return (id: id, story: null, failure: _classifyFailure(error));
     }
   }
 
@@ -110,13 +115,28 @@ class TopStoriesCubit({
     }
   }
 
-  void _emitResult({required bool failed}) {
+  TopStoriesFailure _classifyFailure(Object error) => switch (error) {
+    TimeoutException() => TopStoriesFailure.timeout,
+    http.ClientException() => TopStoriesFailure.connection,
+    _ => TopStoriesFailure.unknown,
+  };
+
+  void _emitResult({required TopStoriesFailure? failure}) {
     if (isClosed) return;
     if (_stories.isEmpty) {
-      emit(failed ? const TopStoriesError() : const TopStoriesEmpty());
+      emit(
+        failure != null
+            ? TopStoriesError(failure: failure)
+            : const TopStoriesEmpty(),
+      );
     } else {
       emit(
-        TopStoriesLoaded(_stories, hasMore: _hasMore, loadMoreFailed: failed),
+        TopStoriesLoaded(
+          _stories,
+          hasMore: _hasMore,
+          loadMoreFailed: failure != null,
+          failure: failure,
+        ),
       );
     }
   }
@@ -127,9 +147,18 @@ class TopStoriesCubit({
       await _operation;
     }
     if (isClosed) return;
+    final previous = clearStories
+        ? List<ItemModel>.of(_stories)
+        : const <ItemModel>[];
     if (clearStories) _stories.clear();
     _pendingIds = null;
     await loadNextStories();
+    final result = state;
+    if (!isClosed && previous.isNotEmpty && result is TopStoriesError) {
+      _stories.addAll(previous);
+      _pendingIds = null;
+      _emitResult(failure: result.failure);
+    }
   }
 
   int get storyCount => _stories.length;

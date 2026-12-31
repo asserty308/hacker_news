@@ -14,10 +14,19 @@ class TopStoriesLoaded(
   required final bool hasMore,
   final bool isLoadingMore = false,
   final bool loadMoreFailed = false,
+  final TopStoriesFailure? failure,
 }) extends TopStoriesState {
   final List<ItemModel> stories = List.unmodifiable(items);
 }
 
+enum TopStoriesFailure() {
+  connection,
+  timeout,
+  unknown,
+}
+
 class const TopStoriesEmpty() extends TopStoriesState;
 
-class const TopStoriesError() extends TopStoriesState;
+class const TopStoriesError({
+  final TopStoriesFailure failure = TopStoriesFailure.unknown,
+}) extends TopStoriesState;
