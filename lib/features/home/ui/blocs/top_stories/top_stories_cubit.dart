@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_core/flutter_core.dart';
+import 'package:hacker_news/features/home/constants.dart';
 import 'package:hacker_news/features/home/data/models/item_model.dart';
 import 'package:hacker_news/features/home/domain/use_cases/get_top_storiy_ids_use_case.dart';
 import 'package:hacker_news/features/home/domain/use_cases/load_story_use_case.dart';
@@ -13,57 +14,122 @@ class TopStoriesCubit({
 }) extends Cubit<TopStoriesState> {
   this : super(const TopStoriesInitial());
 
-  List<int> _topIds = <int>[];
-
+  List<int>? _pendingIds;
   final _stories = <ItemModel>[];
-  final _loadAmount = 5;
+  Future<void>? _operation;
 
-  var _currentIndex = 0;
+  bool get _hasMore => _pendingIds?.isNotEmpty ?? true;
 
-  /// Load the next batch of stories and add them to _stories.
-  Future<void> loadNextStories() async {
-    if (_stories.isEmpty) {
-      emit(const TopStoriesLoading());
-    }
-
-    if (_topIds.isEmpty) {
-      try {
-        _topIds = await getTopStoriyIdsUseCase.execute();
-      } catch (e, stackTrace) {
-        logger.e('Error fetching topstories', error: e, stackTrace: stackTrace);
-        emit(const TopStoriesError());
-        return;
-      }
-    }
-
-    try {
-      final futures = _topIds
-          .skip(_currentIndex)
-          .take(_loadAmount)
-          .map(loadStoryUseCase.execute)
-          .toList();
-
-      final stories = await Future.wait(futures);
-
-      _currentIndex += _loadAmount;
-      _stories.addAll(stories);
-
-      emit(TopStoriesLoaded(_stories));
-    } catch (e, stackTrace) {
-      logger.e('Error fetching topstories', error: e, stackTrace: stackTrace);
-      emit(const TopStoriesError());
+  /// Prefetches when there are few stories left below the visible page.
+  void prefetch(int page) {
+    final current = state;
+    if (current is TopStoriesLoaded &&
+        !current.isLoadingMore &&
+        !current.loadMoreFailed &&
+        current.hasMore &&
+        storyCount - page - 1 <= kStoryPrefetchThreshold) {
+      loadNextStories();
     }
   }
 
-  /// Loads new stories and appends them to the [_stories] list.
-  /// When [clearStories] is true, the list is cleared before reload.
-  Future<void> refresh([bool clearStories = false]) async {
-    if (clearStories) {
-      _stories.clear();
-    }
+  Future<void> loadNextStories() async {
+    if (isClosed) return;
+    final active = _operation;
+    if (active != null) return active;
+    if (!_hasMore) return;
 
-    _currentIndex = 0;
-    loadNextStories();
+    final operation = _load();
+    _operation = operation;
+    try {
+      await operation;
+    } finally {
+      _operation = null;
+    }
+  }
+
+  Future<void> _load() async {
+    _emitLoading();
+    try {
+      _pendingIds ??= await _fetchPendingIds();
+      if (isClosed) return;
+
+      // Continue through unavailable items until a batch yields stories or fails.
+      bool failed = false;
+      do {
+        final batch = _pendingIds!.take(kStoryBatchSize).toList();
+        final results = await Future.wait(batch.map(_loadItem));
+        if (isClosed) return;
+
+        for (final result in results) {
+          if (result.failed) {
+            failed = true;
+            continue;
+          }
+          _pendingIds!.remove(result.id);
+          final story = result.story;
+          if (story != null) _stories.add(story);
+        }
+        if (results.any((result) => result.story != null)) break;
+      } while (_hasMore && !failed);
+
+      _emitResult(failed: failed);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error fetching top stories',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      _emitResult(failed: true);
+    }
+  }
+
+  Future<List<int>> _fetchPendingIds() async {
+    final ids = await getTopStoriyIdsUseCase.execute();
+    final seen = _stories.map((story) => story.id).toSet();
+    return ids.toSet().where((id) => !seen.contains(id)).toList();
+  }
+
+  Future<({int id, ItemModel? story, bool failed})> _loadItem(int id) async {
+    try {
+      return (id: id, story: await loadStoryUseCase.execute(id), failed: false);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error fetching story $id',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return (id: id, story: null, failed: true);
+    }
+  }
+
+  void _emitLoading() {
+    if (_stories.isEmpty) {
+      emit(const TopStoriesLoading());
+    } else {
+      emit(TopStoriesLoaded(_stories, hasMore: true, isLoadingMore: true));
+    }
+  }
+
+  void _emitResult({required bool failed}) {
+    if (isClosed) return;
+    if (_stories.isEmpty) {
+      emit(failed ? const TopStoriesError() : const TopStoriesEmpty());
+    } else {
+      emit(
+        TopStoriesLoaded(_stories, hasMore: _hasMore, loadMoreFailed: failed),
+      );
+    }
+  }
+
+  /// Fetches a new ranking and appends unseen stories, or starts over.
+  Future<void> refresh([bool clearStories = false]) async {
+    while (_operation != null) {
+      await _operation;
+    }
+    if (isClosed) return;
+    if (clearStories) _stories.clear();
+    _pendingIds = null;
+    await loadNextStories();
   }
 
   int get storyCount => _stories.length;

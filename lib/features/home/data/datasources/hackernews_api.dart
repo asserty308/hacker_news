@@ -14,11 +14,15 @@ class HackernewsApi({
   final Duration timeout = kHackerNewsRequestTimeout,
   final Duration retryDelay = kHackerNewsRetryDelay,
 }) {
-  Future<Object?> _getEndpoint(String endpoint) async {
+  Future<Object?> _getEndpoint(
+    String endpoint, {
+    bool allowMissing = false,
+  }) async {
     final uri = Uri.https(kHackerNewsHost, '/v0/$endpoint.json');
     for (var attempt = 1; ; attempt++) {
       try {
         final response = await client.get(uri).timeout(timeout);
+        if (allowMissing && response.statusCode == 404) return null;
         if (response.statusCode == 200) return jsonDecode(response.body);
         if (attempt == kHackerNewsMaxAttempts ||
             (response.statusCode != 429 && response.statusCode < 500)) {
@@ -40,9 +44,9 @@ class HackernewsApi({
   /// The latest item ID.
   Future<int> getMaxItem() async => await _getEndpoint('maxitem') as int;
 
-  /// Returns the details of an item.
-  Future<JSONObject> getItem(int id) async =>
-      await _getEndpoint('item/$id') as JSONObject;
+  /// Returns null if the item is no longer available.
+  Future<JSONObject?> getItem(int id) async =>
+      await _getEndpoint('item/$id', allowMissing: true) as JSONObject?;
 }
 
 class const HackernewsApiException(final int statusCode) implements Exception {

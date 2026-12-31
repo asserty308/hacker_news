@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hacker_news/features/home/data/datasources/hackernews_api.dart';
+import 'package:hacker_news/features/home/data/repositories/hackernews_repo.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
@@ -94,6 +95,44 @@ void main() {
       await expectLater(api.getTopstories(), throwsA(isA<TimeoutException>()));
       expect(calls, kHackerNewsMaxAttempts);
       never.complete(http.Response('[]', 200));
+    });
+
+    test('handles null and missing items', () async {
+      final api = apiFor(
+        MockClient(
+          (request) async => request.url.path.endsWith('/1.json')
+              ? http.Response('null', 200)
+              : http.Response('', 404),
+        ),
+      );
+      expect(await api.getItem(1), isNull);
+      expect(await api.getItem(2), isNull);
+    });
+  });
+
+  group('HackernewsRepo', () {
+    test('skips unavailable, dead, deleted and invalid stories', () async {
+      final repo = HackernewsRepo(
+        api: apiFor(
+          MockClient((request) async {
+            final id = int.parse(
+              request.url.pathSegments.last.split('.').first,
+            );
+            final json = switch (id) {
+              1 => null,
+              2 => {...storyJson(id), 'dead': true},
+              3 => {...storyJson(id), 'deleted': true},
+              4 => {'id': id},
+              _ => storyJson(id),
+            };
+            return http.Response(jsonEncode(json), 200);
+          }),
+        ),
+      );
+      for (var id = 1; id <= 4; id++) {
+        expect(await repo.getItem(id), isNull);
+      }
+      expect((await repo.getItem(5))?.id, 5);
     });
   });
 }

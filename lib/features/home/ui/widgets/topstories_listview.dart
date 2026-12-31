@@ -24,7 +24,9 @@ class _TopstoriesListviewState()
   @override
   void onUIReady() {
     super.onUIReady();
-    widget.topStoriesCubit.loadNextStories();
+    if (mounted && widget.topStoriesCubit.state is TopStoriesInitial) {
+      widget.topStoriesCubit.loadNextStories();
+    }
   }
 
   @override
@@ -33,10 +35,15 @@ class _TopstoriesListviewState()
     return BlocConsumer<TopStoriesCubit, TopStoriesState>(
       bloc: widget.topStoriesCubit,
       listener: (context, state) {
-        if (state is TopStoriesLoaded && state.stories.isNotEmpty) {
-          if (state.stories.length == 1) {
-            widget.topStoriesCubit.loadNextStories();
-          }
+        if (state is TopStoriesLoaded && !state.isLoadingMore) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted || widget.topStoriesCubit.state != state) return;
+            final controller = widget.pageController;
+            final page = controller.hasClients
+                ? controller.page?.round() ?? 0
+                : 0;
+            widget.topStoriesCubit.prefetch(page);
+          });
         }
       },
       builder: (context, state) {
@@ -44,7 +51,17 @@ class _TopstoriesListviewState()
           return StoriesPageView(
             stories: state.stories,
             pageController: widget.pageController,
+            onPageChanged: widget.topStoriesCubit.prefetch,
+            trailingPage: state.loadMoreFailed
+                ? _errorWidget
+                : state.isLoadingMore
+                ? _loadingWidget
+                : null,
           );
+        }
+
+        if (state is TopStoriesEmpty) {
+          return Center(child: Text(context.l10n.emptyTopStories));
         }
 
         if (state is TopStoriesError) {
@@ -61,7 +78,7 @@ class _TopstoriesListviewState()
       mainAxisAlignment: .center,
       children: [
         const CircularProgressIndicator.adaptive(),
-        const SizedBox(height: 16),
+        vGap16,
         Text(context.l10n.storiesLoading, style: context.textTheme.bodyMedium),
       ],
     ),
@@ -74,13 +91,13 @@ class _TopstoriesListviewState()
         mainAxisAlignment: .center,
         children: [
           Icon(Icons.error_outline, size: 48, color: context.colorScheme.error),
-          const SizedBox(height: 16),
+          vGap16,
           Text(
             context.l10n.errorLoadingStories,
             style: context.textTheme.titleMedium,
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 16),
+          vGap16,
           ElevatedButton(
             onPressed: widget.topStoriesCubit.loadNextStories,
             child: Text(context.l10n.tryAgain),

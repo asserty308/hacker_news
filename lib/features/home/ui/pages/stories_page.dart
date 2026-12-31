@@ -14,8 +14,6 @@ class const StoriesPage({super.key}) extends ConsumerStatefulWidget {
 }
 
 class _TopStoriesPageState() extends AppConsumerState<StoriesPage> {
-  late final _bloc = ref.read(topStoriesCubitProvider);
-
   final _verticalPageController = PageController();
   final _horizontalPageController = PageController();
 
@@ -122,13 +120,13 @@ class _TopStoriesPageState() extends AppConsumerState<StoriesPage> {
 
   Widget get _topStoriesView => TopstoriesListView(
     pageController: _verticalPageController,
-    topStoriesCubit: _bloc,
+    topStoriesCubit: ref.watch(topStoriesCubitProvider),
   );
 
   Widget get _favoritesView => const FavoritesListView();
 
   void _handleArrowEvents(bool isArrowUp) {
-    if (_isAnimating) {
+    if (!_verticalPageController.hasClients || _isAnimating) {
       logger.i('Do not scroll when animating');
       return;
     }
@@ -171,18 +169,7 @@ class _TopStoriesPageState() extends AppConsumerState<StoriesPage> {
   /// Called multiple times during a vertical page animation.
   void _verticalPageListener() {
     final currentPage = _verticalPageController.page ?? 0.0;
-    final wasAnimating = _isAnimating;
-    final isAnimating = currentPage % 1.0 != 0.0;
-
-    if (wasAnimating != isAnimating) {
-      setState(() {
-        _isAnimating = isAnimating;
-      });
-    }
-
-    if (!isAnimating) {
-      _onVerticalPageChanged(currentPage.toInt());
-    }
+    _isAnimating = currentPage % 1.0 != 0.0;
   }
 
   /// Called multiple times during a horizontal page animation.
@@ -193,14 +180,6 @@ class _TopStoriesPageState() extends AppConsumerState<StoriesPage> {
       setState(() {
         _currentHorizontalPage = currentPage;
       });
-    }
-  }
-
-  /// Triggered on page changes and adds the stories the user has already seen to the history cache
-  void _onVerticalPageChanged(int page) {
-    if (page == _bloc.storyCount - 1) {
-      logger.i('Loading next bunch of stories');
-      _bloc.loadNextStories();
     }
   }
 }

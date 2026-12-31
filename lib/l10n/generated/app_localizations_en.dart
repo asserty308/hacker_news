@@ -94,6 +94,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get emptyTopStories => 'No stories available';
+
+  @override
   String get emptyFavoritesHint => 'No favorites saved';
 
   @override

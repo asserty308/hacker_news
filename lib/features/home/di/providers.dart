@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hacker_news/features/home/data/datasources/hackernews_api.dart';
 import 'package:hacker_news/features/home/data/repositories/hackernews_repo.dart';
@@ -39,9 +41,11 @@ final showStoryUseCaseProvider = Provider((ref) => ShowStoryUseCase());
 
 // MARK: Blocs
 
-final topStoriesCubitProvider = Provider.autoDispose(
-  (ref) => TopStoriesCubit(
+final topStoriesCubitProvider = Provider.autoDispose((ref) {
+  final cubit = TopStoriesCubit(
     getTopStoriyIdsUseCase: ref.watch(getTopStoryIdsUseCaseProvider),
     loadStoryUseCase: ref.watch(loadTopStoriesUseCaseProvider),
-  ),
-);
+  );
+  ref.onDispose(() => unawaited(cubit.close()));
+  return cubit;
+});
