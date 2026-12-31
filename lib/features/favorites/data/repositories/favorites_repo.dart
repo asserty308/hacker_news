@@ -10,9 +10,20 @@ class FavoritesRepository({required final FavoritesCache cache}) {
 
   bool contains(int id) => cache.contains(id);
 
-  List<ItemModel> getAll() => cache.allItems
-      .map((e) => ItemModel.fromJSON(Map<String, dynamic>.from(e)))
-      .toList();
+  /// Recently saved first. Legacy favorites retain their previous ID ordering.
+  List<ItemModel> getAll() {
+    final entries = cache.allItems
+        .map((entry) => Map<String, dynamic>.from(entry))
+        .toList();
+    entries.sort((a, b) {
+      final aSaved = a[kFavoriteSavedAt] as int? ?? 0;
+      final bSaved = b[kFavoriteSavedAt] as int? ?? 0;
+      final order = bSaved.compareTo(aSaved);
+      if (order != 0) return order;
+      return (b['id'] as int).compareTo(a['id'] as int);
+    });
+    return entries.map(ItemModel.fromJSON).toList();
+  }
 
   Future<void> importStories(List<ItemModel> items) async {
     for (final item in items) {
