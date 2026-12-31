@@ -27,25 +27,25 @@ class LikeButtonCubit(
       }
     } catch (e) {
       logger.e('Error initializing LikeButtonCubit', error: e);
-      emit(const LikeButtonError());
+      if (!isClosed) emit(const LikeButtonError());
     }
   }
 
   Future<void> add() async {
     try {
       await repository.addStory(story);
-      emit(const LikeButtonAdded());
+      if (!isClosed) emit(const LikeButtonAdded());
     } catch (e) {
-      emit(const LikeButtonError());
+      if (!isClosed) emit(const LikeButtonError());
     }
   }
 
   Future<void> remove() async {
     try {
       await repository.removeStory(story.id);
-      emit(const LikeButtonRemoved());
+      if (!isClosed) emit(const LikeButtonRemoved());
     } catch (e) {
-      emit(const LikeButtonError());
+      if (!isClosed) emit(const LikeButtonError());
     }
   }
 }

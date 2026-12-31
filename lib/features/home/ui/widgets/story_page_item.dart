@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_core/flutter_core.dart';
@@ -22,10 +24,22 @@ class const StoryPageItem({
 }
 
 class _StoryPageItemState() extends AppConsumerState<StoryPageItem> {
-  late final _likeButtonCubit = LikeButtonCubit(
-    ref.read(favoritesRepoProvider),
-    widget.story,
-  );
+  late final LikeButtonCubit _likeButtonCubit;
+
+  @override
+  void initState() {
+    super.initState();
+    _likeButtonCubit = LikeButtonCubit(
+      ref.read(favoritesRepoProvider),
+      widget.story,
+    );
+  }
+
+  @override
+  void dispose() {
+    unawaited(_likeButtonCubit.close());
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => Column(
@@ -116,13 +130,15 @@ class _StoryPageItemState() extends AppConsumerState<StoryPageItem> {
   );
 
   Future<void> _addToFavorites() async {
+    final favoritesCubit = ref.read(favoritesCubitProvider);
     await _likeButtonCubit.add();
-    ref.read(favoritesCubitProvider).loadStories();
+    if (!favoritesCubit.isClosed) favoritesCubit.loadStories();
   }
 
   Future<void> _removeFromFavorites() async {
+    final favoritesCubit = ref.read(favoritesCubitProvider);
     await _likeButtonCubit.remove();
-    ref.read(favoritesCubitProvider).loadStories();
+    if (!favoritesCubit.isClosed) favoritesCubit.loadStories();
   }
 
   void _showStory() {
