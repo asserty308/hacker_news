@@ -1,25 +1,51 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:hacker_news/core/common/utils/web_util.dart';
-import 'package:hacker_news/features/home/data/models/item_model.dart';
 import 'package:http/http.dart' as http;
 
-class HackernewsApi() {
-  final _baseUrl = 'https://hacker-news.firebaseio.com/v0/';
+const kHackerNewsHost = 'hacker-news.firebaseio.com';
+const kHackerNewsRequestTimeout = Duration(seconds: 10);
+const kHackerNewsRetryDelay = Duration(milliseconds: 300);
+const kHackerNewsMaxAttempts = 3;
 
-  /// Calls [endpoint] on the hackernews api
-  Future<T> _getEndpoint<T>(String endpoint) async {
-    final response = await http.get(Uri.parse('$_baseUrl$endpoint.json'));
-    return jsonDecode(response.body) as T;
+class HackernewsApi({
+  required final http.Client client,
+  final Duration timeout = kHackerNewsRequestTimeout,
+  final Duration retryDelay = kHackerNewsRetryDelay,
+}) {
+  Future<Object?> _getEndpoint(String endpoint) async {
+    final uri = Uri.https(kHackerNewsHost, '/v0/$endpoint.json');
+    for (var attempt = 1; ; attempt++) {
+      try {
+        final response = await client.get(uri).timeout(timeout);
+        if (response.statusCode == 200) return jsonDecode(response.body);
+        if (attempt == kHackerNewsMaxAttempts ||
+            (response.statusCode != 429 && response.statusCode < 500)) {
+          throw HackernewsApiException(response.statusCode);
+        }
+      } on TimeoutException {
+        if (attempt == kHackerNewsMaxAttempts) rethrow;
+      } on http.ClientException {
+        if (attempt == kHackerNewsMaxAttempts) rethrow;
+      }
+      await Future<void>.delayed(retryDelay * attempt);
+    }
   }
 
-  /// The endpoint [topstories] returns the current 500 top stories ids.
-  Future<List> getTopstories() => _getEndpoint<List>('topstories');
+  /// Returns the IDs of the current top stories in ranked order.
+  Future<List<int>> getTopstories() async =>
+      List<int>.from(await _getEndpoint('topstories') as List);
 
-  /// The maxitem endpoint contains the latest news id.
-  /// It can be used to iterate through proevious news.
-  Future<int> getMaxItem() => _getEndpoint<int>('maxitem');
+  /// The latest item ID.
+  Future<int> getMaxItem() async => await _getEndpoint('maxitem') as int;
 
-  /// The endpoint [item/id] returns a representation of [ItemModel].
-  Future<JSONObject> getItem(int id) => _getEndpoint<JSONObject>('item/$id');
+  /// Returns the details of an item.
+  Future<JSONObject> getItem(int id) async =>
+      await _getEndpoint('item/$id') as JSONObject;
+}
+
+class const HackernewsApiException(final int statusCode) implements Exception {
+  @override
+  String toString() => 'Hacker News HTTP error ($statusCode)';
 }

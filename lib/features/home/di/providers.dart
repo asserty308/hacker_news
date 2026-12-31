@@ -5,10 +5,19 @@ import 'package:hacker_news/features/home/domain/use_cases/get_top_storiy_ids_us
 import 'package:hacker_news/features/home/domain/use_cases/load_story_use_case.dart';
 import 'package:hacker_news/features/home/domain/use_cases/show_story_use_case.dart';
 import 'package:hacker_news/features/home/ui/blocs/top_stories/top_stories_cubit.dart';
+import 'package:http/http.dart' as http;
 
 // MARK: Datasources
 
-final _hackernewsApiProvider = Provider((ref) => HackernewsApi());
+final _httpClientProvider = Provider((ref) {
+  final client = http.Client();
+  ref.onDispose(client.close);
+  return client;
+});
+
+final _hackernewsApiProvider = Provider(
+  (ref) => HackernewsApi(client: ref.watch(_httpClientProvider)),
+);
 
 // MARK: Repositories
 
