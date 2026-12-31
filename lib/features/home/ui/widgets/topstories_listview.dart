@@ -10,6 +10,7 @@ class const TopstoriesListView({
   super.key,
   required final PageController pageController,
   required final TopStoriesCubit topStoriesCubit,
+  final ValueChanged<int>? onPageChanged,
 }) extends ConsumerStatefulWidget {
   @override
   ConsumerState<TopstoriesListView> createState() => _TopstoriesListviewState();
@@ -51,21 +52,26 @@ class _TopstoriesListviewState()
           return StoriesPageView(
             stories: state.stories,
             pageController: widget.pageController,
-            onPageChanged: widget.topStoriesCubit.prefetch,
+            onPageChanged: (page) {
+              widget.topStoriesCubit.prefetch(page);
+              widget.onPageChanged?.call(page);
+            },
             trailingPage: state.loadMoreFailed
-                ? _errorWidget
+                ? _errorWidget(state.failure ?? TopStoriesFailure.unknown)
                 : state.isLoadingMore
                 ? _loadingWidget
+                : !state.hasMore
+                ? _endWidget
                 : null,
           );
         }
 
         if (state is TopStoriesEmpty) {
-          return Center(child: Text(context.l10n.emptyTopStories));
+          return _endWidget;
         }
 
         if (state is TopStoriesError) {
-          return _errorWidget;
+          return _errorWidget(state.failure);
         }
 
         return _loadingWidget;
@@ -73,36 +79,89 @@ class _TopstoriesListviewState()
     );
   }
 
-  Widget get _loadingWidget => Center(
-    child: Column(
-      mainAxisAlignment: .center,
-      children: [
-        const CircularProgressIndicator.adaptive(),
-        vGap16,
-        Text(context.l10n.storiesLoading, style: context.textTheme.bodyMedium),
-      ],
-    ),
-  );
-
-  Widget get _errorWidget => Center(
-    child: Padding(
-      padding: const .all(32),
+  Widget get _endWidget => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
       child: Column(
-        mainAxisAlignment: .center,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.error_outline, size: 48, color: context.colorScheme.error),
-          vGap16,
           Text(
-            context.l10n.errorLoadingStories,
-            style: context.textTheme.titleMedium,
+            widget.topStoriesCubit.storyCount == 0
+                ? context.l10n.emptyTopStories
+                : context.l10n.endOfStories,
+            style: context.textTheme.titleLarge,
             textAlign: TextAlign.center,
           ),
           vGap16,
-          ElevatedButton(
-            onPressed: widget.topStoriesCubit.loadNextStories,
-            child: Text(context.l10n.tryAgain),
+          TextButton(
+            onPressed: () async {
+              await widget.topStoriesCubit.refresh(true);
+              if (!mounted) return;
+              final result = widget.topStoriesCubit.state;
+              if (result is TopStoriesLoaded && result.loadMoreFailed) return;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (!mounted) return;
+                if (widget.pageController.hasClients) {
+                  widget.pageController.jumpToPage(0);
+                }
+                widget.onPageChanged?.call(0);
+              });
+            },
+            child: Text(context.l10n.refreshStories),
           ),
         ],
+      ),
+    ),
+  );
+
+  Widget get _loadingWidget => Center(
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const CircularProgressIndicator.adaptive(),
+          vGap16,
+          Text(
+            context.l10n.storiesLoading,
+            style: context.textTheme.bodyMedium,
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _errorWidget(TopStoriesFailure failure) => Center(
+    child: Padding(
+      padding: const .all(32),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisAlignment: .center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.error_outline,
+              size: 48,
+              color: context.colorScheme.error,
+            ),
+            vGap16,
+            Text(
+              context.l10n.errorLoadingStories,
+              style: context.textTheme.titleMedium,
+              textAlign: TextAlign.center,
+            ),
+            vGap8,
+            Text(switch (failure) {
+              TopStoriesFailure.connection => context.l10n.networkError,
+              TopStoriesFailure.timeout => context.l10n.storiesTimeout,
+              TopStoriesFailure.unknown => context.l10n.storiesRetryDescription,
+            }, textAlign: TextAlign.center),
+            vGap16,
+            ElevatedButton(
+              onPressed: widget.topStoriesCubit.loadNextStories,
+              child: Text(context.l10n.tryAgain),
+            ),
+          ],
+        ),
       ),
     ),
   );

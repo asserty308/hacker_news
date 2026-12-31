@@ -37,7 +37,14 @@ class _SettingsPageState() extends AppConsumerState<SettingsPage> {
   );
 
   Widget _body(BuildContext context) => SliverList.list(
-    children: [_licensesTile(context), _showGitHubRepoTile(context)],
+    children: [
+      ListTile(
+        title: Text(context.l10n.readingHelp),
+        subtitle: Text(context.l10n.readingHelpDescription),
+      ),
+      _licensesTile(context),
+      _showGitHubRepoTile(context),
+    ],
   );
 
   Widget _licensesTile(BuildContext context) => ListTile(
@@ -52,20 +59,29 @@ class _SettingsPageState() extends AppConsumerState<SettingsPage> {
 
   Widget _showGitHubRepoTile(BuildContext context) => ListTile(
     title: Text(context.l10n.sourceCode),
-    onTap: () => launchUrl(Uri.parse(kGitHubRepoUrl)),
+    trailing: const Icon(Icons.open_in_new),
+    onTap: () async {
+      bool opened = false;
+      try {
+        opened = await launchUrl(Uri.parse(kGitHubRepoUrl));
+      } catch (_) {}
+      if (!opened && context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.openStoryFailed)));
+      }
+    },
   );
 
   Widget _footer(BuildContext context) => SafeArea(
-    child: Padding(
-      padding: const .only(bottom: 8.0),
-      child: Row(mainAxisAlignment: .start, children: [_versionText]),
-    ),
+    child: Padding(padding: const .only(bottom: 8.0), child: _versionText),
   );
 
   Widget get _versionText => FutureBuilder<String>(
     future: ref.read(appInfoServiceProvider).getAppVersion(),
     builder: (context, snapshot) {
-      final version = snapshot.data ?? 'n.A.';
+      final version = snapshot.data;
+      if (version == null) return const SizedBox.shrink();
       return Text(
         context.l10n.appVersion(version),
         style: context.textTheme.bodySmall,

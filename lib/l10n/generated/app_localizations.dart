@@ -433,6 +433,48 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 comment} other{{count} comments}}'**
   String storyComments(int count);
 
+  /// No description provided for @previousStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous story'**
+  String get previousStory;
+
+  /// No description provided for @nextStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Next story'**
+  String get nextStory;
+
+  /// No description provided for @swipeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe up for the next story'**
+  String get swipeHint;
+
+  /// No description provided for @refreshStories.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh stories'**
+  String get refreshStories;
+
+  /// No description provided for @favoritesOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse favorites'**
+  String get favoritesOverview;
+
+  /// No description provided for @endOfStories.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re all caught up'**
+  String get endOfStories;
+
+  /// No description provided for @emptyFavoritesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the heart on a story to save it for later.'**
+  String get emptyFavoritesDescription;
+
   /// No description provided for @favoriteChangeFailed.
   ///
   /// In en, this message translates to:
@@ -450,6 +492,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not share this story. Try again.'**
   String get shareStoryFailed;
+
+  /// No description provided for @readingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading and navigation'**
+  String get readingHelp;
+
+  /// No description provided for @readingHelpDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe up or down to browse stories. Swipe left or right to switch between top stories and favorites. With a keyboard, use the arrow keys. Tap the heart to save a story.'**
+  String get readingHelpDescription;
+
+  /// No description provided for @storiesTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The request took too long. Please try again.'**
+  String get storiesTimeout;
+
+  /// No description provided for @storiesRetryDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Please try again in a moment.'**
+  String get storiesRetryDescription;
+
+  /// No description provided for @scrollToReadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll to read; use arrows to change stories'**
+  String get scrollToReadHint;
 }
 
 class _AppLocalizationsDelegate

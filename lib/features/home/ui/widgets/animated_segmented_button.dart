@@ -1,6 +1,9 @@
-import 'package:flutter_core/flutter_core.dart';
 import 'package:hacker_news/l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
+
+const kSegmentedControlMaxWidth = 320.0;
+const kSegmentedControlInset = 4.0;
+const kSegmentedControlRadius = 32.0;
 
 class const AnimatedSegmentedButton({
   super.key,
@@ -9,91 +12,103 @@ class const AnimatedSegmentedButton({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    const kButtonHeight = 40.0;
-    const kButtonRadius = 20.0;
-    const kPadding = 4.0;
-    final color = context.theme.colorScheme.onSurface;
+    final colors = Theme.of(context).colorScheme;
+    final position = currentPage.clamp(0.0, 1.0);
+    final selected = position.round();
+    final trackRadius = BorderRadius.circular(kSegmentedControlRadius);
+    final segmentRadius = BorderRadius.circular(
+      kSegmentedControlRadius - kSegmentedControlInset,
+    );
 
-    return Container(
-      height: kButtonHeight,
-      decoration: BoxDecoration(
-        border: .all(color: color),
-        borderRadius: .circular(kButtonRadius),
-      ),
-      padding: const .all(kPadding),
-      child: Stack(
-        children: [
-          // Animated selection indicator
-          AnimatedPositioned(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.linear,
-            left: _calculateIndicatorPosition(context, currentPage),
-            top: 0,
-            bottom: 0,
-            child: Container(
-              width: _calculateButtonWidth(context),
-              decoration: BoxDecoration(
-                border: .all(color: color),
-                borderRadius: .circular(kButtonRadius - kPadding),
-              ),
-            ),
-          ),
-          // Buttons row
-          Row(
-            mainAxisSize: .min,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: kSegmentedControlMaxWidth),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.surfaceContainerHigh,
+          borderRadius: trackRadius,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(kSegmentedControlInset),
+          child: Stack(
             children: [
-              _buildButton(context, context.l10n.topStories, 0, currentPage),
-              _buildButton(context, context.l10n.favorites, 1, currentPage),
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: Align(
+                    alignment: AlignmentDirectional(position * 2 - 1, 0),
+                    child: FractionallySizedBox(
+                      widthFactor: 0.5,
+                      heightFactor: 1,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: colors.primaryContainer,
+                          borderRadius: segmentRadius,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Material(
+                type: MaterialType.transparency,
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _segment(
+                          context,
+                          context.l10n.topStories,
+                          0,
+                          selected == 0,
+                          segmentRadius,
+                        ),
+                      ),
+                      Expanded(
+                        child: _segment(
+                          context,
+                          context.l10n.favorites,
+                          1,
+                          selected == 1,
+                          segmentRadius,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildButton(
-    BuildContext context,
-    String label,
-    int index,
-    double currentPage,
-  ) {
-    final isSelected = (currentPage - index).abs() < 0.5;
-
-    return GestureDetector(
-      onTap: () => onPageSelected(index),
-      child: Container(
-        width: _calculateButtonWidth(context),
-        alignment: .center,
-        child: AnimatedDefaultTextStyle(
-          duration: const Duration(milliseconds: 200),
-          style: context.textTheme.labelLarge!.copyWith(
-            color: context.theme.colorScheme.onSurface,
-            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-          ),
-          child: Text(label),
         ),
       ),
     );
   }
 
-  double _calculateButtonWidth(BuildContext context) {
-    // Calculate based on screen width with padding
-    const kMinButtonWidth = 120.0;
-    const kMaxButtonWidth = 160.0;
-    const kTotalPadding = 8.0; // 4.0 padding on each side
-
-    final availableWidth =
-        context.mediaSize.width - kTotalPadding - 32; // 32 for margins
-    final buttonWidth = (availableWidth / 2).clamp(
-      kMinButtonWidth,
-      kMaxButtonWidth,
+  Widget _segment(
+    BuildContext context,
+    String label,
+    int index,
+    bool selected,
+    BorderRadius radius,
+  ) {
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      selected: selected,
+      child: TextButton(
+        onPressed: () => onPageSelected(index),
+        style: TextButton.styleFrom(
+          foregroundColor: selected
+              ? colors.onPrimaryContainer
+              : colors.onSurfaceVariant,
+          minimumSize: const Size(0, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+          tapTargetSize: MaterialTapTargetSize.padded,
+          shape: RoundedRectangleBorder(borderRadius: radius),
+          textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          ),
+        ),
+        child: Text(label, textAlign: TextAlign.center),
+      ),
     );
-
-    return buttonWidth;
-  }
-
-  double _calculateIndicatorPosition(BuildContext context, double currentPage) {
-    final buttonWidth = _calculateButtonWidth(context);
-    return currentPage * buttonWidth;
   }
 }

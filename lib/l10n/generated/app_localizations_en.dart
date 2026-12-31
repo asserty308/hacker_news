@@ -272,6 +272,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get previousStory => 'Previous story';
+
+  @override
+  String get nextStory => 'Next story';
+
+  @override
+  String get swipeHint => 'Swipe up for the next story';
+
+  @override
+  String get refreshStories => 'Refresh stories';
+
+  @override
+  String get favoritesOverview => 'Browse favorites';
+
+  @override
+  String get endOfStories => 'You’re all caught up';
+
+  @override
+  String get emptyFavoritesDescription =>
+      'Tap the heart on a story to save it for later.';
+
+  @override
   String get favoriteChangeFailed => 'Could not update favorites. Try again.';
 
   @override
@@ -279,4 +301,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareStoryFailed => 'Could not share this story. Try again.';
+
+  @override
+  String get readingHelp => 'Reading and navigation';
+
+  @override
+  String get readingHelpDescription =>
+      'Swipe up or down to browse stories. Swipe left or right to switch between top stories and favorites. With a keyboard, use the arrow keys. Tap the heart to save a story.';
+
+  @override
+  String get storiesTimeout => 'The request took too long. Please try again.';
+
+  @override
+  String get storiesRetryDescription => 'Please try again in a moment.';
+
+  @override
+  String get scrollToReadHint => 'Scroll to read; use arrows to change stories';
 }

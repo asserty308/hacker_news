@@ -120,7 +120,19 @@
             }
         }
     },
+    "previousStory": "Previous story",
+    "nextStory": "Next story",
+    "swipeHint": "Swipe up for the next story",
+    "refreshStories": "Refresh stories",
+    "favoritesOverview": "Browse favorites",
+    "endOfStories": "You’re all caught up",
+    "emptyFavoritesDescription": "Tap the heart on a story to save it for later.",
     "favoriteChangeFailed": "Could not update favorites. Try again.",
     "openStoryFailed": "Could not open this link. Try again.",
-    "shareStoryFailed": "Could not share this story. Try again."
+    "shareStoryFailed": "Could not share this story. Try again.",
+    "readingHelp": "Reading and navigation",
+    "readingHelpDescription": "Swipe up or down to browse stories. Swipe left or right to switch between top stories and favorites. With a keyboard, use the arrow keys. Tap the heart to save a story.",
+    "storiesTimeout": "The request took too long. Please try again.",
+    "storiesRetryDescription": "Please try again in a moment.",
+    "scrollToReadHint": "Scroll to read; use arrows to change stories"
 }
