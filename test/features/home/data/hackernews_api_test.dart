@@ -134,5 +134,49 @@ void main() {
       }
       expect((await repo.getItem(5))?.id, 5);
     });
+
+    test(
+      'deduplicates in-flight requests and caches successful items',
+      () async {
+        var calls = 0;
+        final pending = Completer<http.Response>();
+        final api = apiFor(
+          MockClient((_) {
+            calls++;
+            return pending.future;
+          }),
+        );
+        final repo = HackernewsRepo(api: api);
+        final first = repo.getItem(1);
+        final second = repo.getItem(1);
+        pending.complete(http.Response(jsonEncode(storyJson(1)), 200));
+        expect(await first, same(await second));
+        expect(await repo.getItem(1), same(await first));
+        expect(calls, 1);
+      },
+    );
+
+    test(
+      'expired cache entries and failed requests are fetched again',
+      () async {
+        var calls = 0;
+        final api = apiFor(
+          MockClient((_) async {
+            calls++;
+            return calls == 1
+                ? http.Response('error', 403)
+                : http.Response(jsonEncode(storyJson(1)), 200);
+          }),
+        );
+        final repo = HackernewsRepo(api: api, cacheLifetime: Duration.zero);
+        await expectLater(
+          repo.getItem(1),
+          throwsA(isA<HackernewsApiException>()),
+        );
+        expect((await repo.getItem(1))?.id, 1);
+        expect((await repo.getItem(1))?.id, 1);
+        expect(calls, 3);
+      },
+    );
   });
 }
