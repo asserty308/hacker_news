@@ -28,7 +28,7 @@ class const StoriesPageView({
       final story = stories[index];
       return Padding(
         key: ValueKey(story.id),
-        padding: const .all(64),
+        padding: const EdgeInsets.symmetric(horizontal: 24),
         child: StoryPageItem(key: ValueKey(story.id), story: story),
       );
     },

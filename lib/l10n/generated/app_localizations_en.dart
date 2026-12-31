@@ -229,4 +229,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showTopStories => 'Show top stories';
+
+  @override
+  String get readArticle => 'Read article';
+
+  @override
+  String get readDiscussion => 'Read discussion';
+
+  @override
+  String get openDiscussion => 'Open Hacker News discussion';
+
+  @override
+  String storyPoints(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString points',
+      one: '1 point',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String storyComments(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString comments',
+      one: '1 comment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get favoriteChangeFailed => 'Could not update favorites. Try again.';
+
+  @override
+  String get openStoryFailed => 'Could not open this link. Try again.';
+
+  @override
+  String get shareStoryFailed => 'Could not share this story. Try again.';
 }

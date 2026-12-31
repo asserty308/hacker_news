@@ -98,5 +98,29 @@
     "accessibilityBackButton": "Back",
     "pageNotFoundTitle": "Page Not Found",
     "pageNotFoundMessage": "The requested page could not be found.",
-    "showTopStories": "Show top stories"
+    "showTopStories": "Show top stories",
+    "readArticle": "Read article",
+    "readDiscussion": "Read discussion",
+    "openDiscussion": "Open Hacker News discussion",
+    "storyPoints": "{count, plural, =1{1 point} other{{count} points}}",
+    "@storyPoints": {
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "compact"
+            }
+        }
+    },
+    "storyComments": "{count, plural, =1{1 comment} other{{count} comments}}",
+    "@storyComments": {
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "compact"
+            }
+        }
+    },
+    "favoriteChangeFailed": "Could not update favorites. Try again.",
+    "openStoryFailed": "Could not open this link. Try again.",
+    "shareStoryFailed": "Could not share this story. Try again."
 }

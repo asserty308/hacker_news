@@ -10,42 +10,45 @@ class LikeButtonCubit(
   final FavoritesRepository repository,
   final ItemModel story,
 ) extends Cubit<LikeButtonState> {
-  this : super(const LikeButtonInitial()) {
-    init();
+  this : super(const LikeButtonState()) {
+    synchronize();
   }
 
-  void init() {
-    emit(const LikeButtonLoading());
-
+  void synchronize() {
+    if (isClosed || state.isBusy) return;
     try {
-      final isFav = repository.contains(story.id);
-
-      if (isFav) {
-        emit(const LikeButtonIsFavorite());
-      } else {
-        emit(const LikeButtonIsNotFavorite());
+      final favorite = repository.contains(story.id);
+      if (favorite != state.isFavorite || state.hasError) {
+        emit(LikeButtonState(isFavorite: favorite));
       }
-    } catch (e) {
-      logger.e('Error initializing LikeButtonCubit', error: e);
-      if (!isClosed) emit(const LikeButtonError());
+    } catch (error, stackTrace) {
+      logger.e('Unable to read favorite', error: error, stackTrace: stackTrace);
+      emit(LikeButtonState(isFavorite: state.isFavorite, hasError: true));
     }
   }
 
-  Future<void> add() async {
+  Future<bool> toggle() async {
+    if (isClosed || state.isBusy) return false;
+    final wasFavorite = state.isFavorite;
+    emit(LikeButtonState(isFavorite: wasFavorite, isBusy: true));
     try {
-      await repository.addStory(story);
-      if (!isClosed) emit(const LikeButtonAdded());
-    } catch (e) {
-      if (!isClosed) emit(const LikeButtonError());
-    }
-  }
-
-  Future<void> remove() async {
-    try {
-      await repository.removeStory(story.id);
-      if (!isClosed) emit(const LikeButtonRemoved());
-    } catch (e) {
-      if (!isClosed) emit(const LikeButtonError());
+      if (wasFavorite) {
+        await repository.removeStory(story.id);
+      } else {
+        await repository.addStory(story);
+      }
+      if (!isClosed) emit(LikeButtonState(isFavorite: !wasFavorite));
+      return true;
+    } catch (error, stackTrace) {
+      logger.e(
+        'Unable to change favorite',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      if (!isClosed) {
+        emit(LikeButtonState(isFavorite: wasFavorite, hasError: true));
+      }
+      return false;
     }
   }
 }

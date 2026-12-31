@@ -402,6 +402,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show top stories'**
   String get showTopStories;
+
+  /// No description provided for @readArticle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read article'**
+  String get readArticle;
+
+  /// No description provided for @readDiscussion.
+  ///
+  /// In en, this message translates to:
+  /// **'Read discussion'**
+  String get readDiscussion;
+
+  /// No description provided for @openDiscussion.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Hacker News discussion'**
+  String get openDiscussion;
+
+  /// No description provided for @storyPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 point} other{{count} points}}'**
+  String storyPoints(int count);
+
+  /// No description provided for @storyComments.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 comment} other{{count} comments}}'**
+  String storyComments(int count);
+
+  /// No description provided for @favoriteChangeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update favorites. Try again.'**
+  String get favoriteChangeFailed;
+
+  /// No description provided for @openStoryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open this link. Try again.'**
+  String get openStoryFailed;
+
+  /// No description provided for @shareStoryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share this story. Try again.'**
+  String get shareStoryFailed;
 }
 
 class _AppLocalizationsDelegate

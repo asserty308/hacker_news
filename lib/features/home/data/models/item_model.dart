@@ -106,11 +106,16 @@ class ItemModel({
 
   String get urlAuthority => Uri.tryParse(url ?? '')?.authority ?? '';
 
+  Uri get discussionUrl =>
+      Uri.https('news.ycombinator.com', '/item', {'id': '$id'});
+
+  bool get hasExternalUrl => url?.trim().isNotEmpty ?? false;
+
   Uri get realUrl {
-    if (url?.isEmpty ?? true) {
-      return Uri.https('news.ycombinator.com', '/item', {'id': '$id'});
+    if (!hasExternalUrl) {
+      return discussionUrl;
     }
 
-    return Uri.parse(url!);
+    return Uri.parse(url!.trim());
   }
 }
